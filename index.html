@@ -1288,6 +1288,43 @@ function pickHintTarget(board) {
         }
         return null;
       }
+        for (var idx = 0; idx < 9; idx++) {
+          var rowCells = [];
+          var colCells = [];
+          for (var k = 0; k < 9; k++) {
+            rowCells.push({ r: idx, c: k });
+            colCells.push({ r: k, c: idx });
+          }
+          var hitRow = findHiddenSingleInCells(rowCells);
+          if (hitRow) return { r: hitRow.r, c: hitRow.c, type: 'determined' };
+
+          var hitCol = findHiddenSingleInCells(colCells);
+          if (hitCol) return { r: hitCol.r, c: hitCol.c, type: 'determined' };
+        }
+
+        for (var br = 0; br < 9; br += 3) {
+          for (var bc = 0; bc < 9; bc += 3) {
+            var boxCells = [];
+            for (var dr = 0; dr < 3; dr++) {
+              for (var dc = 0; dc < 3; dc++) {
+                boxCells.push({ r: br + dr, c: bc + dc });
+              }
+            }
+            var hitBox = findHiddenSingleInCells(boxCells);
+            if (hitBox) return { r: hitBox.r, c: hitBox.c, type: 'determined' };
+          }
+        }
+
+        // 3. 候補が少なめのマス、または最初の空きマス
+        if (fallback) return fallback;
+
+        for (var r2 = 0; r2 < 9; r2++) {
+          for (var c2 = 0; c2 < 9; c2++) {
+            if (board[r2][c2] === 0) return { r: r2, c: c2, type: 'focus' };
+          }
+        }
+        return null;
+      }
 
 
       /* ---------------- テーマ管理 ---------------- */
