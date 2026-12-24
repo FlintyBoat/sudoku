@@ -1115,7 +1115,7 @@
         return audioCtx;
       }
 
-      function playTone(freq, duration, type, delaySec, gainVal) {
+     function playTone(freq, duration, type, delaySec, gainVal) {
         var ctx = getAudioContext();
         if (!ctx) return;
 
@@ -1123,12 +1123,18 @@
         var osc = ctx.createOscillator();
         var gain = ctx.createGain();
 
-        osc.type = type || 'sine';
-        osc.frequency.setValueAtTime(freq, start);
+        osc.type = type || 'triangle';
+        if (type === 'marimba') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq * 1.08, start);
+          osc.frequency.exponentialRampToValueAtTime(freq, start + 0.025);
+        } else {
+          osc.frequency.setValueAtTime(freq, start);
+        }
 
-        var peak = gainVal || 0.08;
+        var peak = gainVal || 0.15;
         gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.exponentialRampToValueAtTime(peak, start + 0.012);
+        gain.gain.exponentialRampToValueAtTime(peak, start + 0.008);
         gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
 
         osc.connect(gain);
@@ -1141,25 +1147,25 @@
       function playSound(kind) {
         if (!state.soundEnabled) return;
         if (kind === 'place') {
-          playTone(620, 0.09, 'sine', 0, 0.15);
+          playTone(523.25, 0.11, 'marimba', 0, 0.15);
         } else if (kind === 'note') {
-          playTone(460, 0.055, 'triangle', 0, 0.15);
+          playTone(392.0, 0.075, 'marimba', 0, 0.15);
         } else if (kind === 'erase' || kind === 'undo') {
-          playTone(360, 0.065, 'sine', 0, 0.15);
+          playTone(329.63, 0.085, 'marimba', 0, 0.15);
         } else if (kind === 'hint') {
-          playTone(740, 0.09, 'sine', 0, 0.15);
-          playTone(988, 0.14, 'sine', 0.08, 0.15);
+          playTone(587.33, 0.09, 'marimba', 0, 0.15);
+          playTone(783.99, 0.14, 'marimba', 0.075, 0.15);
         } else if (kind === 'error') {
-          playTone(190, 0.16, 'sawtooth', 0, 0.15);
+          playTone(220.0, 0.15, 'triangle', 0, 0.15);
         } else if (kind === 'fail') {
-          playTone(280, 0.14, 'triangle', 0, 0.15);
-          playTone(220, 0.16, 'triangle', 0.13, 0.15);
-          playTone(165, 0.25, 'triangle', 0.26, 0.15);
+          playTone(329.63, 0.13, 'triangle', 0, 0.15);
+          playTone(261.63, 0.15, 'triangle', 0.12, 0.15);
+          playTone(196.0, 0.24, 'triangle', 0.24, 0.15);
         } else if (kind === 'win') {
-          playTone(523.25, 0.11, 'triangle', 0, 0.15);
-          playTone(659.25, 0.11, 'triangle', 0.10, 0.15);
-          playTone(783.99, 0.11, 'triangle', 0.20, 0.15);
-          playTone(1046.5, 0.28, 'triangle', 0.30, 0.15);
+          playTone(523.25, 0.11, 'marimba', 0, 0.15);
+          playTone(659.25, 0.11, 'marimba', 0.09, 0.15);
+          playTone(783.99, 0.11, 'marimba', 0.18, 0.15);
+          playTone(1046.5, 0.24, 'marimba', 0.27, 0.15);
         }
       }
       function syncSoundUI() {
