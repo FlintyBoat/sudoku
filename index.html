@@ -1216,29 +1216,74 @@
         return candidates;
       }
 
-      function pickHintTarget(board) {
-        let fallback = null;
+function pickHintTarget(board) {
+        var fallback = null;
 
-        for (let r = 0; r < 9; r++) {
-          for (let c = 0; c < 9; c++) {
+        // 1. 1マスに入る候補が1つだけの場所を優先
+        for (var r = 0; r < 9; r++) {
+          for (var c = 0; c < 9; c++) {
             if (board[r][c] !== 0) continue;
-            const cands = getCandidates(board, r, c);
-
+            var cands = getCandidates(board, r, c);
             if (cands.length === 1) {
-              return { r, c, type: 'determined' };
+              return { r: r, c: c, type: 'determined' };
             }
-
             if (!fallback && cands.length > 1 && cands.length <= 3) {
-              fallback = { r, c, type: 'focus' };
+              fallback = { r: r, c: c, type: 'focus' };
             }
           }
         }
 
+        // 2. 各行・各列・各3x3ブロックで「1か所しか入らない数字」を探す
+        function findHiddenSingleInCells(cells) {
+          for (var num = 1; num <= 9; num++) {
+            var matches = [];
+            for (var i = 0; i < cells.length; i++) {
+              var rr = cells[i].r;
+              var cc = cells[i].c;
+              if (board[rr][cc] === 0 && getCandidates(board, rr, cc).indexOf(num) !== -1) {
+                matches.push({ r: rr, c: cc });
+              }
+            }
+            if (matches.length === 1) {
+              return matches[0];
+            }
+          }
+          return null;
+        }
+
+        for (var idx = 0; idx < 9; idx++) {
+          var rowCells = [];
+          var colCells = [];
+          for (var k = 0; k < 9; k++) {
+            rowCells.push({ r: idx, c: k });
+            colCells.push({ r: k, c: idx });
+          }
+          var hitRow = findHiddenSingleInCells(rowCells);
+          if (hitRow) return { r: hitRow.r, c: hitRow.c, type: 'determined' };
+
+          var hitCol = findHiddenSingleInCells(colCells);
+          if (hitCol) return { r: hitCol.r, c: hitCol.c, type: 'determined' };
+        }
+
+        for (var br = 0; br < 9; br += 3) {
+          for (var bc = 0; bc < 9; bc += 3) {
+            var boxCells = [];
+            for (var dr = 0; dr < 3; dr++) {
+              for (var dc = 0; dc < 3; dc++) {
+                boxCells.push({ r: br + dr, c: bc + dc });
+              }
+            }
+            var hitBox = findHiddenSingleInCells(boxCells);
+            if (hitBox) return { r: hitBox.r, c: hitBox.c, type: 'determined' };
+          }
+        }
+
+        // 3. 候補が少なめのマス、または最初の空きマス
         if (fallback) return fallback;
 
-        for (let r = 0; r < 9; r++) {
-          for (let c = 0; c < 9; c++) {
-            if (board[r][c] === 0) return { r, c, type: 'focus' };
+        for (var r2 = 0; r2 < 9; r2++) {
+          for (var c2 = 0; c2 < 9; c2++) {
+            if (board[r2][c2] === 0) return { r: r2, c: c2, type: 'focus' };
           }
         }
         return null;
