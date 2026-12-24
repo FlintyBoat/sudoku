@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-site-verification" content="RmSTsc_jPbW8Ck8svnBwtOrGc27UD1pmCbOwbCoY-Lg" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="数独" />
   <title>数独</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -2035,6 +2039,11 @@
       syncSoundUI();
       renderHomeDiffs();
       bindEvents();
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
+      }
     })();
   </script>
 </body>
