@@ -1756,41 +1756,21 @@ function useHint() {
           return;
         }
 
-        var r = state.selected.r;
-        var c = state.selected.c;
-        var target = null;
-
-        if (!isCellFixed(r, c) && state.board[r][c] !== state.solution[r][c]) {
-          target = { r: r, c: c };
-        } else {
-          var empties = [];
-          for (var rr = 0; rr < 9; rr++) {
-            for (var cc = 0; cc < 9; cc++) {
-              if (!isCellFixed(rr, cc) && state.board[rr][cc] !== state.solution[rr][cc]) {
-                empties.push({ r: rr, c: cc });
-              }
-            }
-          }
-          if (empties.length > 0) {
-            target = empties[Math.floor(Math.random() * empties.length)];
-          }
-        }
-
+        var target = pickHintTarget(state.board);
         if (!target) return;
 
         pushHistory();
-        var ans = state.solution[target.r][target.c];
-        state.board[target.r][target.c] = ans;
-        state.notes[target.r][target.c] = [];
-        state.hintSet[target.r + ',' + target.c] = true;
         state.hintsLeft--;
         state.selected = { r: target.r, c: target.c };
         state.animCell = { r: target.r, c: target.c, kind: 'hint' };
-        removeRelatedNotes(target.r, target.c, ans);
 
         renderAll();
-        if (!checkWin()) {
-          playSound('hint');
+        playSound('hint');
+
+        if (target.type === 'determined') {
+          showInfoToast('確定できそうなマスを選びました。まわりの数字を見てみましょう');
+        } else {
+          showInfoToast('このマスの行・列・3×3ブロックに注目してみましょう');
         }
       }
 
