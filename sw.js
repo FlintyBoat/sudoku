@@ -1,5 +1,5 @@
-const CACHE_NAME = 'flintyboat-sudoku-v1';
-const ASSETS = [
+const CACHE_NAME = 'flintyboat-sudoku-v2';
+const CORE_ASSETS = [
   '/sudoku/',
   '/sudoku/index.html',
   '/sudoku/manifest.json'
@@ -7,7 +7,7 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
   );
   self.skipWaiting();
 });
@@ -25,6 +25,24 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+
+  const isHtmlRequest =
+    event.request.mode === 'navigate' ||
+    (event.request.headers.get('accept') || '').includes('text/html');
+
+  if (isHtmlRequest) {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put('/sudoku/index.html', copy));
+          return res;
+        })
+        .catch(() => caches.match('/sudoku/index.html'))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
@@ -34,7 +52,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
           return res;
         })
-        .catch(() => caches.match('/sudoku/index.html'));
+        .catch(() => cached);
     })
   );
 });
